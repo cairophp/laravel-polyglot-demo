@@ -1,0 +1,16 @@
+{
+  "intro": "This is Laravel's chirps app, written three times: in Laravel PHP, in Laravel Go, and in Laravel Rust. All three run in one Cairo binary, and call each other.",
+  "gocode": "The Go side boots Laravel's official Go framework. Each function registered here, with cairo dot Func, becomes a PHP function.",
+  "rustcode": "The Rust side does the same for Laravel Rust, with the cairo crate's module macro.",
+  "phpcode": "In Laravel PHP, they are plain functions under the Native namespace. Here, a route asks Go and Rust at once.",
+  "handlers": "And the other way round: Go and Rust call Laravel PHP back through handlers, declared in server dot PHP.",
+  "funcs": "One build links it all into Cairo. cairo funcs lists what PHP can call.",
+  "php": "Now in the browser. First, Laravel PHP answers from Eloquent, as usual.",
+  "go": "The same chirp from Laravel Go. PHP runs the request through the Go app's own router and database layer, in the same process.",
+  "rust": "And from Laravel Rust, through its Axum router and its own database layer.",
+  "all": "All three at once. With async, Go and Rust wait beside PHP's own query.",
+  "crypto": "One app key for all three. Each framework decrypts what the others encrypt, and Go and Rust accept PHP's bcrypt hashes.",
+  "jobgo": "A background job in Go. Its Laravel Go handler calls Laravel PHP back, for the author's card.",
+  "jobrust": "And the same from a background job in Rust.",
+  "end": "One binary. Three Laravels."
+}

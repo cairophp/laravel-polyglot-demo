@@ -114,6 +114,18 @@ document.querySelectorAll('button[data-run]').forEach(b => b.addEventListener('c
 }));
 // For the recording: a line of narration above the results.
 window.caption = text => { const c = document.getElementById('caption'); c.textContent = text; c.style.display = text ? 'block' : 'none'; };
+// For a recording in a real browser: /?play=MS,MS,... presses the buttons in
+// order, each after its wait in milliseconds, and &zoom=1.25 enlarges the page.
+const query = new URLSearchParams(location.search);
+if (query.get('zoom')) document.body.style.zoom = query.get('zoom');
+if (query.get('play')) (async () => {
+  const buttons = [...document.querySelectorAll('button[data-run]')];
+  const waits = query.get('play').split(',').map(Number);
+  for (let i = 0; i < buttons.length && i < waits.length; i++) {
+    await new Promise(r => setTimeout(r, waits[i]));
+    buttons[i].click();
+  }
+})();
 </script>
 </body>
 </html>

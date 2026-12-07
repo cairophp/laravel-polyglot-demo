@@ -12,7 +12,7 @@ This demo runs Laravel's own chirps app in all three inside one
 - Go and Rust **call Laravel PHP back**. A background job of each renders a card
   through its own app, and that app's handler asks Laravel PHP for the author.
 
-**[Watch the demo (video/demo.mp4, 1 minute)](video/demo.mp4)**
+**[Watch the demo (video/demo.mp4, 2 minutes, with a voice-over)](video/demo.mp4)**
 
 The three apps are the ones from Laravel's benchmark
 ([laravel/laravel-framework-benchmarking-2026](https://github.com/laravel/laravel-framework-benchmarking-2026)),
@@ -74,7 +74,12 @@ The page at `/` has a button for each action:
 | `GET /api/v1/crypto` | Crypt and bcrypt across the three, with one APP_KEY |
 | `GET /api/v1/jobs/{go,rust}/{chirp}`, then `GET /api/v1/jobs/{id}` | A Go or Rust job that calls Laravel PHP back |
 
-`video/record.js` recorded the video above from this page with Playwright.
+The video is a screen recording of this page and the code in VS Code, on a
+laptop. `/?play=MS,MS,...&zoom=1.2` has the page press its buttons in order,
+each after its wait. The voice-over is Kokoro's British male voice
+(`bm_george`), spoken from `video/narration.json` by `video/voice.py` and laid
+on the recording by `video/mix.py`, which also writes the captions
+(`video/demo.srt`).
 
 ## What to know
 
