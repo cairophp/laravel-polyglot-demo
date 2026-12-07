@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laravel PHP, Go and Rust in one Cairo binary</title>
+<style>
+  :root { --bg: #0f1115; --panel: #171a21; --line: #262b36; --text: #e6e8ee; --dim: #8b93a7;
+          --php: #8892bf; --go: #00add8; --rust: #e0703c; --ok: #4ade80; --warn: #fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 28px 40px 8px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; }
+  h1 .php { color: var(--php); } h1 .go { color: var(--go); } h1 .rust { color: var(--rust); }
+  header p { margin: 6px 0 0; color: var(--dim); }
+  #caption { margin: 14px 40px 0; padding: 12px 16px; border-radius: 10px; background: #1d2330;
+             border-left: 4px solid var(--go); font-size: 17px; display: none; }
+  main { display: grid; grid-template-columns: 360px 1fr; gap: 20px; padding: 20px 40px 40px; }
+  .actions { display: flex; flex-direction: column; gap: 10px; }
+  button { text-align: left; background: var(--panel); color: var(--text); border: 1px solid var(--line);
+           border-radius: 10px; padding: 12px 14px; font: inherit; cursor: pointer; }
+  button:hover, button.active { border-color: #4b5568; background: #1c2029; }
+  button b { display: block; }
+  button span { color: var(--dim); font-size: 13px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+         margin-right: 6px; color: #0f1115; vertical-align: 1px; }
+  .tag.php { background: var(--php); } .tag.go { background: var(--go); } .tag.rust { background: var(--rust); }
+  .out { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+         min-height: 560px; overflow: hidden; }
+  .meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--dim); font-size: 13px; margin-bottom: 12px; }
+  .meta b { color: var(--text); font-weight: 600; }
+  .ok { color: var(--ok) !important; } .warn { color: var(--warn) !important; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 13px/1.55 ui-monospace, "SF Mono", Menlo, monospace;
+        color: #cdd3e0; max-height: 620px; overflow: auto; }
+  .k { color: #9ecbff; } .s { color: #a5e3b0; } .n { color: #f7c48b; } .b { color: #d2a8ff; }
+  .checks { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; font-size: 15px; }
+  .checks div:nth-child(even) { font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="php">Laravel PHP</span> · <span class="go">Laravel Go</span> · <span class="rust">Laravel Rust</span>, in one Cairo binary</h1>
+  <p>Laravel's own chirps apps in the three languages, one process, one SQLite file, one APP_KEY. No HTTP between them.</p>
+</header>
+<div id="caption"></div>
+<main>
+  <div class="actions">
+    <button data-run="get" data-url="/api/v1/chirps/7" data-label="php"><b><span class="tag php">PHP</span>Chirp 7 from Laravel PHP</b><span>Eloquent, as usual</span></button>
+    <button data-run="get" data-url="/api/v1/go/chirps/7" data-label="go"><b><span class="tag go">GO</span>Chirp 7 from Laravel Go</b><span>PHP runs the request through the Go app's router and ORM</span></button>
+    <button data-run="get" data-url="/api/v1/rust/chirps/7" data-label="rust"><b><span class="tag rust">RUST</span>Chirp 7 from Laravel Rust</b><span>PHP runs the request through the Rust app's Axum router and ORM</span></button>
+    <button data-run="get" data-url="/api/v1/all/chirps/7" data-label="all"><b><span class="tag php">PHP</span><span class="tag go">GO</span><span class="tag rust">RUST</span>All three at once</b><span>async(): Go and Rust wait beside PHP's own query</span></button>
+    <button data-run="checks" data-url="/api/v1/crypto" data-label="crypto"><b><span class="tag php">PHP</span><span class="tag go">GO</span><span class="tag rust">RUST</span>Encrypt and hash across all three</b><span>Crypt and bcrypt with one APP_KEY</span></button>
+    <button data-run="job" data-url="/api/v1/jobs/go/3" data-label="go-job"><b><span class="tag go">GO</span>Go job calls Laravel PHP back</b><span>A Go worker renders a card; its handler asks PHP for the author</span></button>
+    <button data-run="job" data-url="/api/v1/jobs/rust/4" data-label="rust-job"><b><span class="tag rust">RUST</span>Rust job calls Laravel PHP back</b><span>The same from a Rust worker</span></button>
+  </div>
+  <div class="out">
+    <div class="meta" id="meta"><span>Pick an action.</span></div>
+    <div id="body"></div>
+  </div>
+</main>
+<script>
+const meta = document.getElementById('meta'), body = document.getElementById('body');
+const esc = s => s.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+function pretty(value) {
+  const json = esc(JSON.stringify(value, null, 2) ?? '');
+  return json.replace(/("(\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, m => {
+    if (/^"/.test(m)) return /:$/.test(m) ? `<span class="k">${m}</span>` : `<span class="s">${m}</span>`;
+    if (/true|false|null/.test(m)) return `<span class="b">${m}</span>`;
+    return `<span class="n">${m}</span>`;
+  });
+}
+function show(items, value) {
+  meta.innerHTML = items.map(([k, v, cls]) => `<span>${k} <b class="${cls || ''}">${esc(String(v))}</b></span>`).join('');
+  body.innerHTML = value === undefined ? '' : `<pre>${pretty(value)}</pre>`;
+}
+async function get(url) {
+  const t = performance.now();
+  const res = await fetch(url, {headers: {Accept: 'application/json'}});
+  const ms = performance.now() - t;
+  return {res, ms, json: await res.json()};
+}
+const runs = {
+  async get(url) {
+    const {res, ms, json} = await get(url);
+    show([['GET', url], ['status', res.status, res.ok ? 'ok' : 'warn'],
+          ['served by', res.headers.get('X-Served-By') || 'laravel-php'], ['time', ms.toFixed(1) + ' ms']], json);
+  },
+  async checks(url) {
+    const {res, ms, json} = await get(url);
+    show([['GET', url], ['status', res.status, res.ok ? 'ok' : 'warn'], ['time', ms.toFixed(1) + ' ms']]);
+    body.innerHTML = '<div class="checks">' + Object.entries(json).map(([k, v]) =>
+      `<div>${esc(k.replaceAll('_', ' '))}</div><div class="${v ? 'ok' : 'warn'}">${v ? '✓ yes' : '✗ no'}</div>`).join('') + '</div>';
+  },
+  async job(url) {
+    const t = performance.now();
+    const {json: queued} = await get(url);
+    show([['GET', url], ['job', queued.id], ['state', 'queued on ' + queued.queued_on, 'warn']]);
+    for (let i = 0; i < 100; i++) {
+      await new Promise(r => setTimeout(r, 100));
+      const {res, json} = await get('/api/v1/jobs/' + queued.id);
+      if (res.status === 200) {
+        show([['job', queued.id], ['state', 'done by ' + json.from, 'ok'], ['worker time', json.ms.toFixed(1) + ' ms'],
+              ['round trip', (performance.now() - t).toFixed(0) + ' ms']], json.body ?? json);
+        return;
+      }
+    }
+    show([['job', queued.id], ['state', 'no answer after 10 s', 'warn']]);
+  },
+};
+document.querySelectorAll('button[data-run]').forEach(b => b.addEventListener('click', async () => {
+  document.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+  try { await runs[b.dataset.run](b.dataset.url); } catch (e) { show([['error', e.message, 'warn']]); }
+}));
+// For the recording: a line of narration above the results.
+window.caption = text => { const c = document.getElementById('caption'); c.textContent = text; c.style.display = text ? 'block' : 'none'; };
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Laravel for Rust inside a cairo binary: Laravel's own chirps app (from
+# laravel/laravel-framework-benchmarking-2026) and pieces of the framework,
+# as native functions of the PHP Laravel app. Built as the one Rust
+# library a cairo binary links (scripts/rust-lib.sh).
+[package]
+name = "laravelrs"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+cairo = { git = "https://github.com/cairophp/cairo", tag = "v0.15.2" }
+laravel-rust = { version = "0.1.0", default-features = true, features = ["database-sqlite"] }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+axum = "0.8"
+base64 = "0.22"
+serde_json = "1"
+
+[profile.release]
+codegen-units = 4

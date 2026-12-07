@@ -1,0 +1,10 @@
+The chirps apps in app/, go/chirper/ and rust/src/chirper/ are adapted from
+Laravel's benchmark repository,
+https://github.com/laravel/laravel-framework-benchmarking-2026 (the
+directories laravel-php, laravel-go and laravel-rust), by Laravel Holdings Inc.
+
+That repository has no license file. The frameworks the apps are built on,
+laravel/framework, laravel/go-framework and laravel/rust-framework, are under
+the MIT license, © Laravel Holdings Inc. The MIT license in LICENSE covers
+this repository's own code (the bindings in go/ and rust/, the demo routes,
+page, scripts and video), not the adapted apps.
